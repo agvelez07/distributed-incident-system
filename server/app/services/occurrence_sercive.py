@@ -19,7 +19,12 @@ class OccuurenceServices:
         with self._lock:
             return self._repository.list_all()
 
-    def get_or_fail(self):
+    def _get_or_fail(self, id):
+        occurrence = self._repository.get_by_id(id)
+        if not occurrence:
+            raise NotFoundError("Occurrence not found")
+
+        return occurrence
 
     def get_occurrence(self):
 
