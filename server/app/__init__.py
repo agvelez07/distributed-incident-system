@@ -1,8 +1,17 @@
 from flask import Flask
 
-app = Flask(__name__)
+from .repositories.occurrence_repository import OccurrenceRepository
+from .routes.occurrence_routes import occurrence_bp, init_routes
+from .services.occurrence_service import OccurrenceService
 
-@app.route('/')
 
-def hello_world():
-    return "<p>Hello, World!</p>"
+def create_app():
+    app = Flask(__name__)
+
+    repository = OccurrenceRepository()
+    service = OccurrenceService(repository)
+
+    init_routes(service)
+    app.register_blueprint(occurrence_bp)
+
+    return app
