@@ -33,9 +33,28 @@ class OccurrenceService:
         self._repository = repository
         self._lock = Lock()
 
-    def list_occurrences(self):
+    def list_occurrences(self, status=None, priority=None, category=None):
         with self._lock:
-            return self._repository.list_all()
+            occurrences = self._repository.list_all()
+
+        result = []
+        for o in occurrences:
+            if status and o.status != status:
+                continue
+            if priority and o.priority != priority:
+                continue
+            if category and o.category != category:
+                continue
+            result.append(o)
+        return result
+
+    def get_summary(self):
+        with self._lock:
+            occurrences = self._repository.list_all()
+        summary = {"total": len(occurrences)}
+        for status in Status:
+            summary[status.value] = sum(1 for o in occurrences if o.status == status)
+        return summary
 
     def get_occurrence(self, occurrence_id):
         with self._lock:

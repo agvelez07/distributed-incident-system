@@ -34,11 +34,6 @@ def handle_conflict(error):
 
 
 def init_routes(service):
-    @occurrence_bp.get("/occurrences")
-    def list_occurrences():
-        occurrences = service.list_occurrences()
-        return jsonify([to_dict(o) for o in occurrences]), 200
-
     @occurrence_bp.get("/occurrences/<int:occurrence_id>")
     def get_occurrence(occurrence_id):
         occurrence = service.get_occurrence(occurrence_id)
@@ -72,3 +67,16 @@ def init_routes(service):
     def delete_occurrence(occurrence_id):
         service.delete_occurrence(occurrence_id)
         return "", 204
+
+    @occurrence_bp.get("/occurrences")
+    def list_occurrences():
+        occurrences = service.list_occurrences(
+            status=request.args.get("status"),
+            priority=request.args.get("priority"),
+            category=request.args.get("category"),
+        )
+        return jsonify([to_dict(o) for o in occurrences]), 200
+
+    @occurrence_bp.get("/occurrences/summary")
+    def get_summary():
+        return jsonify(service.get_summary()), 200
