@@ -26,6 +26,12 @@ class OccuurenceServices:
 
         return occurrence
 
-    def get_occurrence(self):
+    def get_occurrence(self, id):
+        with self._lock:
+            return self._get_or_fail(id)
 
-    def delete_occurrence(self):
+    def delete_occurrence(self, id):
+        with self._lock:
+            deleted = self._repository.delete_occurrence(id)
+            if not deleted:
+                raise NotFoundError("occurrence not found")
