@@ -123,3 +123,4 @@ class OccurrenceService:
         except ValueError:
             raise InvalidDataError("Invalid category or priority")
         return title, description, category, priority
+
