@@ -20,9 +20,9 @@ class OccurrenceRepository:
     def delete_occurrence(self, id):
         return self._occurrence.pop(id, None) is not None
 
-    def update_occurrence(self, occurrence: Occurrence):
-        if occurrence.id not in self._occurrence:
+    def update_occurrence(self, o: Occurrence):
+        if o.id not in self._occurrence:
             return None
 
-        self._occurrence[occurrence.id] = occurrence
-        return occurrence
+        self._occurrence[o.id] = o
+        return o
