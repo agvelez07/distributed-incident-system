@@ -18,7 +18,9 @@ class HttpStatusException implements Exception {
 class OccurrenceService {
   static const String baseUrl = 'http://127.0.0.1:5000';
   static const Duration timeout = Duration(seconds: 5);
-  static const Map<String, String> jsonHeaders = {'Content-Type': 'application/json'};
+  static const Map<String, String> jsonHeaders = {
+    'Content-Type': 'application/json',
+  };
 
   HttpStatusException _error(http.Response response) {
     String message = 'HTTP error ${response.statusCode}';
@@ -31,13 +33,18 @@ class OccurrenceService {
     return HttpStatusException(response.statusCode, message);
   }
 
-  Future<List<Occurrence>> getOccurrences({String? status, String? priority, String? category}) async {
+  Future<List<Occurrence>> getOccurrences({
+    String? status,
+    String? priority,
+    String? category,
+  }) async {
     final query = <String, String>{};
     if (status != null) query['status'] = status;
     if (priority != null) query['priority'] = priority;
     if (category != null) query['category'] = category;
 
-    final uri = Uri.parse('$baseUrl/occurrences').replace(queryParameters: query.isEmpty ? null : query);
+    final uri = Uri.parse('$baseUrl/occurrences')
+        .replace(queryParameters: query.isEmpty ? null : query);
     final response = await http.get(uri).timeout(timeout);
 
     if (response.statusCode != 200) {
@@ -62,7 +69,9 @@ class OccurrenceService {
   }
 
   Future<Summary> getSummary() async {
-    final response = await http.get(Uri.parse('$baseUrl/occurrences/summary')).timeout(timeout);
+    final response = await http
+        .get(Uri.parse('$baseUrl/occurrences/summary'))
+        .timeout(timeout);
 
     if (response.statusCode != 200) {
       throw _error(response);
@@ -80,12 +89,22 @@ class OccurrenceService {
     }
   }
 
-    Future<void> createOccurrence(String title, String description, String category, String priority) async {
+  Future<void> createOccurrence(
+    String title,
+    String description,
+    String category,
+    String priority,
+  ) async {
     final response = await http
         .post(
           Uri.parse('$baseUrl/occurrences'),
           headers: jsonHeaders,
-          body: jsonEncode({'title': title, 'description': description, 'category': category, 'priority': priority}),
+          body: jsonEncode({
+            'title': title,
+            'description': description,
+            'category': category,
+            'priority': priority,
+          }),
         )
         .timeout(timeout);
 
@@ -94,12 +113,23 @@ class OccurrenceService {
     }
   }
 
-  Future<void> updateOccurrence(int id, String title, String description, String category, String priority) async {
+  Future<void> updateOccurrence(
+    int id,
+    String title,
+    String description,
+    String category,
+    String priority,
+  ) async {
     final response = await http
         .put(
           Uri.parse('$baseUrl/occurrences/$id'),
           headers: jsonHeaders,
-          body: jsonEncode({'title': title, 'description': description, 'category': category, 'priority': priority}),
+          body: jsonEncode({
+            'title': title,
+            'description': description,
+            'category': category,
+            'priority': priority,
+          }),
         )
         .timeout(timeout);
 
@@ -110,7 +140,11 @@ class OccurrenceService {
 
   Future<void> changeStatus(int id, String status) async {
     final response = await http
-        .patch(Uri.parse('$baseUrl/occurrences/$id/status'), headers: jsonHeaders, body: jsonEncode({'status': status}))
+        .patch(
+          Uri.parse('$baseUrl/occurrences/$id/status'),
+          headers: jsonHeaders,
+          body: jsonEncode({'status': status}),
+        )
         .timeout(timeout);
 
     if (response.statusCode != 200) {
@@ -120,7 +154,11 @@ class OccurrenceService {
 
   Future<void> assignResponsible(int id, String name) async {
     final response = await http
-        .patch(Uri.parse('$baseUrl/occurrences/$id/responsible'), headers: jsonHeaders, body: jsonEncode({'responsible': name}))
+        .patch(
+          Uri.parse('$baseUrl/occurrences/$id/responsible'),
+          headers: jsonHeaders,
+          body: jsonEncode({'responsible': name}),
+        )
         .timeout(timeout);
 
     if (response.statusCode != 200) {
@@ -129,7 +167,9 @@ class OccurrenceService {
   }
 
   Future<void> deleteOccurrence(int id) async {
-    final response = await http.delete(Uri.parse('$baseUrl/occurrences/$id')).timeout(timeout);
+    final response = await http
+        .delete(Uri.parse('$baseUrl/occurrences/$id'))
+        .timeout(timeout);
 
     if (response.statusCode != 204) {
       throw _error(response);
