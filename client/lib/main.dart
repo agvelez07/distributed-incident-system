@@ -51,6 +51,9 @@ class OccurrenceListPage extends StatefulWidget {
 class _OccurrenceListPageState extends State<OccurrenceListPage> {
   final service = OccurrenceService();
   late Future<List<Object>> future;
+  String? statusFilter;
+  String? priorityFilter;
+  String? categoryFilter;
 
   @override
   void initState() {
@@ -62,9 +65,34 @@ class _OccurrenceListPageState extends State<OccurrenceListPage> {
     setState(() {
       future = Future.wait<Object>([
         service.getSummary(),
-        service.getOccurrences(),
+        service.getOccurrences(
+          status: statusFilter,
+          priority: priorityFilter,
+          category: categoryFilter,
+        ),
       ]);
     });
+  }
+
+  Widget filter(
+    String label,
+    String? value,
+    List<String> options,
+    void Function(String?) setValue,
+  ) {
+    return DropdownButton<String?>(
+      value: value,
+      items: [
+        DropdownMenuItem<String?>(value: null, child: Text('All $label')),
+        ...options.map(
+          (o) => DropdownMenuItem<String?>(value: o, child: Text(o)),
+        ),
+      ],
+      onChanged: (v) {
+        setValue(v);
+        load();
+      },
+    );
   }
 
   Future<void> open(Widget page) async {
@@ -124,6 +152,28 @@ class _OccurrenceListPageState extends State<OccurrenceListPage> {
                   'Total: ${summary.total}   Open: ${summary.open}   '
                   'Processing: ${summary.processing}   Completed: ${summary.completed}',
                 ),
+              ),
+              Wrap(
+                spacing: 16,
+                children: [
+                  filter('status', statusFilter, [
+                    'open',
+                    'processing',
+                    'completed',
+                  ], (v) => statusFilter = v),
+                  filter('priority', priorityFilter, [
+                    'low',
+                    'medium',
+                    'high',
+                  ], (v) => priorityFilter = v),
+                  filter('category', categoryFilter, [
+                    'hardware',
+                    'software',
+                    'network',
+                    'accesses',
+                    'others',
+                  ], (v) => categoryFilter = v),
+                ],
               ),
               Expanded(
                 child: ListView.builder(
