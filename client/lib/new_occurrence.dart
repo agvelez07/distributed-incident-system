@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'main.dart';
+import 'occurrence.dart';
 import 'occurrence_service.dart';
 
 class NewOccurrencePage extends StatefulWidget {
-  const NewOccurrencePage({super.key});
+  final Occurrence? occurrence;
+
+  const NewOccurrencePage({super.key, this.occurrence});
 
   @override
   State<NewOccurrencePage> createState() => _NewOccurrencePageState();
@@ -18,17 +21,43 @@ class _NewOccurrencePageState extends State<NewOccurrencePage> {
   String priority = 'low';
   bool saving = false;
 
+  @override
+  void initState() {
+    super.initState();
+    final o = widget.occurrence;
+    if (o != null) {
+      title.text = o.title;
+      description.text = o.description;
+      category = o.category;
+      priority = o.priority;
+    }
+  }
+
   Future<void> save() async {
     setState(() => saving = true);
     try {
-      await service.createOccurrence(
-        title.text,
-        description.text,
-        category,
-        priority,
-      );
+      final o = widget.occurrence;
+      if (o == null) {
+        await service.createOccurrence(
+          title.text,
+          description.text,
+          category,
+          priority,
+        );
+      } else {
+        await service.updateOccurrence(
+          o.id,
+          title.text,
+          description.text,
+          category,
+          priority,
+        );
+      }
       if (!mounted) return;
-      Navigator.pop(context, 'Occurrence created');
+      Navigator.pop(
+        context,
+        o == null ? 'Occurrence created' : 'Occurrence updated',
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -40,7 +69,11 @@ class _NewOccurrencePageState extends State<NewOccurrencePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('New occurrence')),
+      appBar: AppBar(
+        title: Text(
+          widget.occurrence == null ? 'New occurrence' : 'Edit occurrence',
+        ),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

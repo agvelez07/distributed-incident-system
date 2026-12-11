@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'main.dart';
+import 'new_occurrence.dart';
 import 'occurrence.dart';
 import 'occurrence_service.dart';
 
@@ -36,6 +37,16 @@ class _OccurrenceDetailPageState extends State<OccurrenceDetailPage> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(errorMessage(e))));
       setState(() => busy = false);
+    }
+  }
+
+  Future<void> edit() async {
+    final message = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => NewOccurrencePage(occurrence: o)),
+    );
+    if (message != null && mounted) {
+      Navigator.pop(context, message);
     }
   }
 
@@ -118,6 +129,7 @@ class _OccurrenceDetailPageState extends State<OccurrenceDetailPage> {
                     ),
                     child: Text('Move to $next'),
                   ),
+                  ElevatedButton(onPressed: edit, child: const Text('Edit')),
                   ElevatedButton(
                     onPressed: askResponsible,
                     child: const Text('Assign responsible'),
