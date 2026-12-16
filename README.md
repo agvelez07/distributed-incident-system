@@ -67,7 +67,14 @@ Errors are returned as `{"error": "message"}`.
 - An occurrence cannot be completed without a responsible (409).
 - The server sets the identifier, the initial status (`open`) and the creation date.
 
-## Status
+## Client features
 
-- Server: complete.
-- Flutter client: in progress (models done; service and screens pending).
+- List with total and per-status counts, loading indicator and error message with a retry button.
+- Filters by status, priority and category (applied by the server).
+- Create, edit and delete occurrences; delete asks for confirmation.
+- Change status and assign a responsible from the detail screen.
+- After every successful operation the list is reloaded from the server; the client keeps no local copy of the data.
+- All requests have a 5-second timeout. Timeouts, an unreachable server, error responses and unexpected responses are shown as readable messages.
+
+The server address is a single constant (`baseUrl` in `client/lib/occurrence_service.dart`).
+It is `http://127.0.0.1:5000` for Flutter web and desktop. On the Android emulator it must be `http://10.0.2.2:5000`.
