@@ -115,7 +115,8 @@ class OccurrenceService:
     def _validate_fields(self, data):
         title = data.get("title")
         description = data.get("description")
-        if not title or not description:
+        if not isinstance(title, str) or not isinstance(description, str) \
+                or not title.strip() or not description.strip():
             raise InvalidDataError("Title and description are required")
         try:
             category = Category(data.get("category"))

@@ -33,6 +33,11 @@ def handle_conflict(error):
     return jsonify({"error": str(error)}), 409
 
 
+def get_body():
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
+
+
 def init_routes(service):
     @occurrence_bp.get("/occurrences/<int:occurrence_id>")
     def get_occurrence(occurrence_id):
@@ -41,25 +46,25 @@ def init_routes(service):
 
     @occurrence_bp.post("/occurrences")
     def create_occurrence():
-        data = request.get_json(silent=True) or {}
+        data = get_body()
         occurrence = service.create_occurrence(data)
         return jsonify(to_dict(occurrence)), 201
 
     @occurrence_bp.put("/occurrences/<int:occurrence_id>")
     def update_occurrence(occurrence_id):
-        data = request.get_json(silent=True) or {}
+        data = get_body()
         occurrence = service.update_occurrence(occurrence_id, data)
         return jsonify(to_dict(occurrence)), 200
 
     @occurrence_bp.patch("/occurrences/<int:occurrence_id>/status")
     def change_status(occurrence_id):
-        data = request.get_json(silent=True) or {}
+        data = get_body()
         occurrence = service.change_status(occurrence_id, data.get("status"))
         return jsonify(to_dict(occurrence)), 200
 
     @occurrence_bp.patch("/occurrences/<int:occurrence_id>/responsible")
     def assign_responsible(occurrence_id):
-        data = request.get_json(silent=True) or {}
+        data = get_body()
         occurrence = service.assign_responsible(occurrence_id, data.get("responsible"))
         return jsonify(to_dict(occurrence)), 200
 
